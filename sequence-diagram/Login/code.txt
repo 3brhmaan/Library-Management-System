@@ -1,0 +1,28 @@
+@startuml Login
+
+autonumber
+
+actor "User" as U
+participant ":LoginForm" as P
+participant "User" as Usr
+
+U -> P : enter username & password, click Login
+activate P
+
+P -> Usr : <<static>> Login(username, password)
+activate Usr
+Usr --> P : user / null
+deactivate Usr
+
+alt user == null (invalid credentials)
+  P --> U : show "Invalid username or password"
+else user is Member
+  P --> U : open Member panel
+else user is Librarian
+  P --> U : open Librarian panel
+else user is Administrator
+  P --> U : open Administrator panel
+end
+
+deactivate P
+@enduml
