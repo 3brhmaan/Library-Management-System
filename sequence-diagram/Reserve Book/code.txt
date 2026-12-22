@@ -1,0 +1,50 @@
+@startuml ReserveBook
+
+autonumber
+
+actor "Member" as U
+participant ":ReserveForm" as P
+participant "member : Member" as M
+participant "book : Book" as B
+participant "copy : BookCopy" as C
+participant "reservation : Reservation" as R
+
+U -> P : click Reserve (selected book)
+activate P
+
+P -> M : IsEligibleToBorrow(settings)
+activate M
+M --> P : result
+deactivate M
+
+alt not eligible
+  P --> U : show error message
+else allowed
+  P -> R ** : new Reservation(book)
+  P -> M : AddReservation(reservation)
+  activate M
+  M --> P
+  deactivate M
+
+  P -> B : find an available copy
+  activate B
+  B --> P : copy or none
+  deactivate B
+
+  alt copy available
+    P -> C : MarkReserved()
+    activate C
+    C --> P
+    deactivate C
+    P -> R : MarkReady(holdDays)
+    activate R
+    R --> P
+    deactivate R
+    P --> U : "Ready for pickup"
+    else no copy available
+    note over R : status remains Waiting\n(no hold expiry set)
+    P --> U : "Waiting"
+  end
+end
+deactivate P
+@enduml
