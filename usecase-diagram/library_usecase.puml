@@ -1,0 +1,124 @@
+@startuml LibraryManagementSystemUseCases
+left to right direction
+title Library Management System - Use Case Diagram
+
+skinparam dpi 130
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam nodesep 25
+skinparam ranksep 110
+skinparam defaultFontSize 14
+skinparam usecase {
+  BackgroundColor #F7F9FC
+  BorderColor #34495E
+}
+
+actor Member #D6EAF8
+actor Librarian #D5F5E3
+actor Administrator #FDEBD0
+
+rectangle "Library Management System" {
+  package "Authentication" {
+    usecase "Login" as UC_Login
+    usecase "Logout" as UC_Logout
+    usecase "Change Password" as UC_ChangePassword
+  }
+  package "Membership Management" {
+    usecase "Register Member" as UC_Register
+    usecase "Create User Account" as UC_CreateAccount
+    usecase "Manage Membership" as UC_ManageMembership
+    usecase "Renew Membership" as UC_RenewMembership
+    usecase "Suspend Membership" as UC_Suspend
+    usecase "Reactivate Membership" as UC_Reactivate
+  }
+  package "Book Catalog" {
+    usecase "Search Books" as UC_Search
+    usecase "View Book Details" as UC_ViewBook
+    usecase "Check Available Copies" as UC_Availability
+  }
+  package "Reservation Management" {
+    usecase "Request Reservation" as UC_RequestReservation
+    usecase "Validate Reservation Eligibility" as UC_ValidateReservation
+    usecase "Check Book Availability" as UC_CheckAvailability
+    usecase "Manage Reservation Queue" as UC_Queue
+    usecase "Cancel Reservation" as UC_CancelReservation
+    usecase "Check Reservation" as UC_CheckReservation
+    usecase "Fulfill Reservation" as UC_FulfillReservation
+    usecase "Expire Reservation" as UC_ExpireReservation
+  }
+  package "Loan Management" {
+    usecase "Borrow Book Directly" as UC_DirectBorrow
+    usecase "Issue Book" as UC_Issue
+    usecase "Validate Borrowing Eligibility" as UC_ValidateBorrow
+    usecase "Verify Reservation" as UC_Verify
+    usecase "Return Book" as UC_Return
+    usecase "Renew Loan" as UC_RenewLoan
+    usecase "Close Loan" as UC_CloseLoan
+    usecase "Update Book Copy Status" as UC_UpdateCopy
+  }
+  package "Fine and Payment Management" {
+    usecase "Calculate Fine" as UC_CalculateFine
+    usecase "View Outstanding Fine" as UC_ViewFine
+    usecase "Pay Fine" as UC_PayFine
+    usecase "Record Payment" as UC_RecordPayment
+  }
+  package "System Configuration" {
+    usecase "Update Library Settings" as UC_Settings
+  }
+}
+
+' Member: blue, on the left
+Member -[#2471A3]-> UC_Login
+Member -[#2471A3]-> UC_Logout
+Member -[#2471A3]-> UC_ChangePassword
+Member -[#2471A3]-> UC_Search
+Member -[#2471A3]-> UC_ViewBook
+Member -[#2471A3]-> UC_RequestReservation
+Member -[#2471A3]-> UC_CancelReservation
+Member -[#2471A3]-> UC_DirectBorrow
+Member -[#2471A3]-> UC_RenewLoan
+Member -[#2471A3]-> UC_ViewFine
+Member -[#2471A3]-> UC_PayFine
+
+' Librarian: green, on the right
+UC_Login <-[#1E8449]- Librarian
+UC_Logout <-[#1E8449]- Librarian
+UC_Register <-[#1E8449]- Librarian
+UC_ManageMembership <-[#1E8449]- Librarian
+UC_CheckReservation <-[#1E8449]- Librarian
+UC_FulfillReservation <-[#1E8449]- Librarian
+UC_DirectBorrow <-[#1E8449]- Librarian
+UC_Issue <-[#1E8449]- Librarian
+UC_Return <-[#1E8449]- Librarian
+
+' Administrator: orange, on the right
+UC_Login <-[#CA6F1E]- Administrator
+UC_Logout <-[#CA6F1E]- Administrator
+UC_Settings <-[#CA6F1E]- Administrator
+
+' Include / extend
+UC_Register .[#707B7C].> UC_CreateAccount : <<include>>
+UC_ManageMembership .[#707B7C].> UC_RenewMembership : <<include>>
+UC_ManageMembership .[#707B7C].> UC_Suspend : <<include>>
+UC_ManageMembership .[#707B7C].> UC_Reactivate : <<include>>
+UC_Search .[#707B7C].> UC_ViewBook : <<extend>>
+UC_ViewBook .[#707B7C].> UC_Availability : <<include>>
+UC_RequestReservation .[#707B7C].> UC_ValidateReservation : <<include>>
+UC_RequestReservation .[#707B7C].> UC_CheckAvailability : <<include>>
+UC_RequestReservation .[#707B7C].> UC_Queue : <<include>>
+UC_FulfillReservation .[#707B7C].> UC_Verify : <<include>>
+UC_FulfillReservation .[#707B7C].> UC_Issue : <<include>>
+UC_Queue .[#707B7C].> UC_ExpireReservation : <<extend>>
+UC_DirectBorrow .[#707B7C].> UC_ValidateBorrow : <<include>>
+UC_DirectBorrow .[#707B7C].> UC_Issue : <<include>>
+UC_Issue .[#707B7C].> UC_ValidateBorrow : <<include>>
+UC_Issue .[#707B7C].> UC_UpdateCopy : <<include>>
+UC_Return .[#707B7C].> UC_CloseLoan : <<include>>
+UC_Return .[#707B7C].> UC_UpdateCopy : <<include>>
+UC_CalculateFine .[#707B7C].> UC_Return : <<extend>>
+UC_RenewLoan .[#707B7C].> UC_ValidateBorrow : <<include>>
+UC_PayFine .[#707B7C].> UC_RecordPayment : <<include>>
+
+@enduml
