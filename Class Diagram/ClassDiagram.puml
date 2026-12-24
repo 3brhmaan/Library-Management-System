@@ -1,0 +1,199 @@
+@startuml LibraryManagementSystem
+title Library Management System - Class Diagram
+' ========== ENUMS ==========
+enum Role {
+  Administrator
+  Librarian
+  Member
+}
+
+enum MemberStatus {
+  Active
+  Suspended
+  Expired
+}
+
+enum CopyStatus {
+  Available
+  Borrowed
+  Reserved
+  Lost
+  Damaged
+}
+
+enum LoanStatus {
+  Active
+  Returned
+  Lost
+}
+
+enum ReservationStatus {
+  Waiting
+  ReadyForPickup
+  Fulfilled
+  Cancelled
+  Expired
+}
+
+' ========== USERS ==========
+abstract class User {
+  - userId : int
+  - fullName : string
+  - username : string
+  - password : string
+  - role : Role
+  - isActive : bool
+  - isLoggedIn : bool
+  + Login(username : string, password : string) : bool
+  + Logout() : void
+  + ChangePassword(oldPassword : string, newPassword : string) : bool
+}
+
+class Administrator {
+  + UpdateSettings(settings : Settings, loanPeriodDays : int, maxBooksPerMember : int, fineRatePerDay : decimal, renewalLimit : int, reservationHoldDays : int, unpaidFineLimit : decimal) : void
+}
+
+class Librarian {
+  - employeeId : string
+  + IssueBook(member : Member, copy : BookCopy, settings : Settings) : Loan
+  + ReturnBook(loan : Loan, returnDate : DateTime, settings : Settings, nextReservation : Reservation) : void
+  + RegisterMember(userId : int, fullName : string, username : string, password : string, memberId : string, phone : string, email : string, address : string) : Member
+}
+
+class Member {
+  - memberId : string
+  - phone : string
+  - email : string
+  - address : string
+  - joinDate : DateTime
+  - expiryDate : DateTime
+  - status : MemberStatus
+  + IsEligibleToBorrow(settings : Settings) : bool
+  + RenewMembership(months : int) : void
+  + Suspend() : void
+  + Reactivate() : void
+  + AddReservation(reservation : Reservation) : void
+  ~ AddLoan(loan : Loan) : void
+}
+
+' ========== CATALOG ==========
+class Book {
+  - isbn : string
+  - title : string
+  - publisher : string
+  - publicationYear : int
+  - price : decimal
+  + AddCopy(copyId : int, shelfLocation : string) : BookCopy
+  + GetAvailableCopies() : int
+  + UpdateInfo(title : string, publisher : string, publicationYear : int, price : decimal) : void
+}
+
+class BookCopy {
+  - copyId : int
+  - status : CopyStatus
+  - shelfLocation : string
+  - book : Book
+  + MarkBorrowed() : void
+  + MarkAvailable() : void
+  + MarkReserved() : void
+  + MarkLost() : void
+}
+
+class Author {
+  - authorId : int
+  - name : string
+}
+
+class Category {
+  - categoryId : int
+  - name : string
+}
+
+' ========== CIRCULATION ==========
+class Loan {
+  - loanId : int
+  - issueDate : DateTime
+  - dueDate : DateTime
+  - returnDate : DateTime?
+  - renewCount : int
+  - status : LoanStatus
+  + IsOverdue(today : DateTime) : bool
+  + GetOverdueDays(today : DateTime) : int
+  + Renew(settings : Settings) : bool
+  + Close(returnDate : DateTime) : void
+  ~ AttachFine(fine : Fine) : void
+}
+
+class Reservation {
+  - reservationId : int
+  - reservationDate : DateTime
+  - holdExpiryDate : DateTime?
+  - status : ReservationStatus
+  + MarkReady(holdDays : int) : void
+  + Cancel() : void
+  + Expire() : void
+  + Fulfil() : void
+}
+
+' ========== FINES ==========
+class Fine {
+  - fineId : int
+  - amount : decimal
+  - reason : string
+  - issueDate : DateTime
+  + Calculate(overdueDays : int, ratePerDay : decimal) : decimal
+  + IsPaid() : bool
+  + GetBalance() : decimal
+  + AddPayment(amount : decimal) : Payment
+}
+
+class Payment {
+  - paymentId : int
+  - amount : decimal
+  - paymentDate : DateTime
+  + Record() : void
+}
+
+class Settings {
+  - loanPeriodDays : int
+  - maxBooksPerMember : int
+  - fineRatePerDay : decimal
+  - renewalLimit : int
+  - reservationHoldDays : int
+  - unpaidFineLimit : decimal
+  + Update(loanPeriodDays : int, maxBooksPerMember : int, fineRatePerDay : decimal, renewalLimit : int, reservationHoldDays : int, unpaidFineLimit : decimal) : void
+}
+
+' ========== RELATIONSHIPS ==========
+User <|-- Administrator
+User <|-- Librarian
+User <|-- Member
+
+Book "1" *-- "1..*" BookCopy : has
+Book "*" -- "1..*" Author : written by
+Book "*" --> "1" Category : belongs to
+
+Member "1" --> "0..*" Loan : borrows
+Loan "*" --> "1" BookCopy : of
+Loan "*" --> "1" Librarian : issued by
+
+Member "1" --> "0..*" Reservation : places
+Reservation "*" --> "1" Book : for
+
+Loan "1" --> "0..1" Fine : may generate
+Fine "1" *-- "0..*" Payment : paid by
+
+Administrator ..> Settings : configures
+
+' ========== ENUM USAGE ==========
+User ..> Role
+Member ..> MemberStatus
+BookCopy ..> CopyStatus
+Loan ..> LoanStatus
+Reservation ..> ReservationStatus
+
+note right of Reservation
+  First come, first served.
+  An uncollected hold expires.
+end note
+@enduml
